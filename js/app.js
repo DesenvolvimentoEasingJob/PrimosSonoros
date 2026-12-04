@@ -1,9 +1,16 @@
 const $ = (id) => document.getElementById(id);
 
 const LANE_COUNT = 10;
-const LANE_HEIGHT = 34;
+const LANE_HEIGHT = 40;
 const COLORS = ["#df800b", "#2563eb", "#198448"];
 const SEMITONES = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16];
+const LANE_DEFAULTS = SEMITONES.map((semitone) => Math.round(220 * 2 ** (semitone / 12)));
+const WAVES = [
+    ["sine", "Seno"],
+    ["triangle", "Triângulo"],
+    ["square", "Quadrada"],
+    ["sawtooth", "Serra"],
+];
 const RESIDUE_LANES = [0, 2, 6, 8];
 
 let total = 26000;
@@ -58,24 +65,66 @@ function buildMatrix() {
     update();
 }
 
+function laneFrequency(lane) {
+    return clamp(Number($("freq" + lane).value) || LANE_DEFAULTS[lane], 55, 2000);
+}
+
+function setLaneMuted(lane, muted) {
+    $("lane" + lane).closest(".lane-head").classList.toggle("muted", muted);
+}
+
 function createLaneControls() {
     for (let lane = 0; lane < LANE_COUNT; lane++) {
+        const row = document.createElement("div");
+        row.className = "lane-head";
+        row.style.height = LANE_HEIGHT + "px";
+
         const label = document.createElement("label");
+        label.className = "lane-name";
         const checkbox = document.createElement("input");
         checkbox.type = "checkbox";
         checkbox.checked = true;
         checkbox.id = "lane" + lane;
+        checkbox.setAttribute("aria-label", "Ouvir faixa " + (lane + 1));
         checkbox.onchange = () => {
             active[lane] = checkbox.checked;
+            setLaneMuted(lane, !checkbox.checked);
             draw();
         };
-        label.append(checkbox, document.createTextNode("Faixa " + (lane + 1)));
-        $("lanes").append(label);
-
-        const name = document.createElement("div");
+        const name = document.createElement("span");
         name.textContent = "Faixa " + (lane + 1);
-        name.style.height = LANE_HEIGHT + "px";
-        $("labels").append(name);
+        label.append(checkbox, name);
+
+        const frequency = document.createElement("input");
+        frequency.type = "number";
+        frequency.id = "freq" + lane;
+        frequency.min = "55";
+        frequency.max = "2000";
+        frequency.step = "1";
+        frequency.value = String(LANE_DEFAULTS[lane]);
+        frequency.title = "Frequência base da faixa " + (lane + 1);
+        frequency.setAttribute("aria-label", "Frequência base da faixa " + (lane + 1) + " em hertz");
+        frequency.onchange = () => {
+            frequency.value = laneFrequency(lane);
+        };
+
+        const unit = document.createElement("span");
+        unit.className = "unit";
+        unit.textContent = "Hz";
+
+        const wave = document.createElement("select");
+        wave.id = "wave" + lane;
+        wave.title = "Timbre da faixa " + (lane + 1);
+        wave.setAttribute("aria-label", "Timbre da faixa " + (lane + 1));
+        for (const [value, text] of WAVES) {
+            const option = document.createElement("option");
+            option.value = value;
+            option.textContent = text;
+            wave.append(option);
+        }
+
+        row.append(label, frequency, unit, wave);
+        $("labels").append(row);
     }
 }
 
@@ -83,6 +132,7 @@ function selectLanes(lanes) {
     for (let lane = 0; lane < LANE_COUNT; lane++) {
         active[lane] = lanes.includes(lane);
         $("lane" + lane).checked = active[lane];
+        setLaneMuted(lane, !active[lane]);
     }
     draw();
 }
@@ -189,7 +239,6 @@ function playTone(frequency, wave, time, duration, amplitude) {
 function soundColumn(col, time) {
     const step = 1 / speed();
     const mode = $("mode").value;
-    const base = readNumber("base", 220, 55, 880);
     const sounding =
         active.filter((enabled, lane) => {
             const n = col * LANE_COUNT + lane + 1;
@@ -201,15 +250,15 @@ function soundColumn(col, time) {
         if (n > total || !active[lane]) continue;
 
         const isPrime = prime[n];
-        let frequency = base * 2 ** (SEMITONES[lane] / 12);
         if (!isPrime && mode !== "all") continue;
+        let frequency = laneFrequency(lane);
         if (isPrime && mode === "gap" && previousPrime[n]) {
             const gap = Math.min(24, (n - previousPrime[n]) / LANE_COUNT);
-            frequency = base * 2 ** ((gap + (lane % 3)) / 12);
+            frequency *= 2 ** (gap / 12);
         }
         playTone(
             frequency,
-            isPrime ? $("wave").value : n % 2 === 0 ? "sine" : "triangle",
+            $("wave" + lane).value,
             time,
             Math.min(0.6, step * 0.83),
             (isPrime ? 0.65 : 0.32) / Math.sqrt(sounding)

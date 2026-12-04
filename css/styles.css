@@ -88,21 +88,6 @@ input[type="checkbox"] {
     accent-color: #38c878;
 }
 
-.lanes {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
-.lanes label {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    background: #253246;
-    padding: 7px 10px;
-    border-radius: 6px;
-}
-
 .legend {
     display: flex;
     flex-wrap: wrap;
@@ -127,16 +112,65 @@ input[type="checkbox"] {
 }
 
 #labels {
-    flex: 0 0 82px;
+    flex: 0 0 340px;
     background: #202b3c;
 }
 
-#labels div {
-    display: flex;
+.lane-head {
+    display: grid;
+    grid-template-columns: 90px 76px 22px minmax(0, 1fr);
     align-items: center;
-    justify-content: center;
+    column-gap: 6px;
+    padding: 0 8px;
     border-bottom: 1px solid #42536a;
     font-size: 12px;
+}
+
+.lane-name {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    color: #e8edf5;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.lane-head input[type="number"],
+.lane-head select {
+    width: 100%;
+    min-width: 0;
+    padding: 4px 6px;
+    font-size: 12px;
+}
+
+.lane-head .unit {
+    color: #8ea0b8;
+    font-size: 11px;
+}
+
+.lane-head.muted .lane-name span,
+.lane-head.muted input,
+.lane-head.muted select,
+.lane-head.muted .unit {
+    opacity: 0.4;
+}
+
+@media (max-width: 800px) {
+    #labels {
+        flex-basis: 250px;
+    }
+
+    .lane-head {
+        grid-template-columns: 74px 58px 16px minmax(0, 1fr);
+        column-gap: 4px;
+        padding: 0 4px;
+        font-size: 11px;
+    }
+
+    .lane-name {
+        gap: 4px;
+        font-size: 11px;
+    }
 }
 
 #view {
