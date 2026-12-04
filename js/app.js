@@ -66,7 +66,25 @@ function buildMatrix() {
 }
 
 function laneFrequency(lane) {
-    return clamp(Number($("freq" + lane).value) || LANE_DEFAULTS[lane], 55, 2000);
+    return clamp(Number($("freq" + lane).value) || LANE_DEFAULTS[lane], 22, 2000);
+}
+
+function randomInt(min, max) {
+    return min + Math.floor(Math.random() * (max - min + 1));
+}
+
+function activeLanes() {
+    return active.flatMap((enabled, lane) => (enabled ? [lane] : []));
+}
+
+function randomizeFrequencies() {
+    for (const lane of activeLanes()) $("freq" + lane).value = randomInt(22, 700);
+}
+
+function randomizeWaves() {
+    for (const lane of activeLanes()) {
+        $("wave" + lane).value = WAVES[randomInt(0, WAVES.length - 1)][0];
+    }
 }
 
 function setLaneMuted(lane, muted) {
@@ -98,7 +116,7 @@ function createLaneControls() {
         const frequency = document.createElement("input");
         frequency.type = "number";
         frequency.id = "freq" + lane;
-        frequency.min = "55";
+        frequency.min = "22";
         frequency.max = "2000";
         frequency.step = "1";
         frequency.value = String(LANE_DEFAULTS[lane]);
@@ -219,7 +237,7 @@ function playTone(frequency, wave, time, duration, amplitude) {
     const oscillator = audioContext.createOscillator();
     const gain = audioContext.createGain();
     oscillator.type = wave;
-    oscillator.frequency.value = clamp(frequency, 40, 6000);
+    oscillator.frequency.value = clamp(frequency, 22, 6000);
     gain.gain.setValueAtTime(0, time);
     gain.gain.linearRampToValueAtTime(amplitude, time + Math.min(0.008, duration * 0.2));
     gain.gain.setValueAtTime(amplitude, time + duration * 0.65);
@@ -371,6 +389,12 @@ function bindControls() {
     $("none").onclick = () => selectLanes([]);
     $("seek").oninput = (event) => seek(+event.target.value);
     $("jump").onclick = () => seek((readNumber("goto", 1, 1, total) - 1) / LANE_COUNT);
+    $("random-freq").onclick = randomizeFrequencies;
+    $("random-wave").onclick = randomizeWaves;
+    $("random-both").onclick = () => {
+        randomizeFrequencies();
+        randomizeWaves();
+    };
     $("volume").oninput = () => {
         if (master) master.gain.setTargetAtTime(+$("volume").value / 100, audioContext.currentTime, 0.015);
     };

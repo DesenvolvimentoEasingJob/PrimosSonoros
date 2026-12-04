@@ -191,9 +191,18 @@ canvas {
     top: 0;
 }
 
-#status {
+#status,
+#duration {
     font-variant-numeric: tabular-nums;
     color: #bfe9ce;
+}
+
+.duration-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
 }
 
 small {
