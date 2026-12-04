@@ -1,0 +1,190 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #111722;
+    color: #e8edf5;
+    font:
+        15px system-ui,
+        sans-serif;
+}
+
+main {
+    max-width: 1440px;
+    margin: auto;
+    padding: 24px;
+}
+
+h1 {
+    margin: 0 0 8px;
+    font-size: 30px;
+}
+
+p {
+    color: #aab8cb;
+    line-height: 1.5;
+}
+
+section {
+    background: #1a2332;
+    border: 1px solid #344258;
+    border-radius: 12px;
+    padding: 16px;
+    margin: 16px 0;
+}
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: end;
+}
+
+label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: #c4d0df;
+    font-size: 13px;
+}
+
+label.inline {
+    flex-direction: row;
+    align-items: center;
+}
+
+input,
+select,
+button {
+    font: inherit;
+    color: inherit;
+    background: #263449;
+    border: 1px solid #465974;
+    border-radius: 6px;
+    padding: 9px;
+}
+
+input[type="number"] {
+    width: 135px;
+}
+
+button {
+    cursor: pointer;
+}
+
+button.primary {
+    background: #16834c;
+    border-color: #2fb573;
+    font-weight: bold;
+}
+
+button:hover {
+    filter: brightness(1.2);
+}
+
+input[type="checkbox"] {
+    accent-color: #38c878;
+}
+
+.lanes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.lanes label {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    background: #253246;
+    padding: 7px 10px;
+    border-radius: 6px;
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    font-size: 13px;
+}
+
+.sw {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+    margin-right: 6px;
+}
+
+.strip {
+    display: flex;
+    overflow: hidden;
+    border: 1px solid #42536a;
+    border-radius: 6px;
+    margin-top: 12px;
+}
+
+#labels {
+    flex: 0 0 82px;
+    background: #202b3c;
+}
+
+#labels div {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-bottom: 1px solid #42536a;
+    font-size: 12px;
+}
+
+#view {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    position: relative;
+}
+
+#track {
+    position: relative;
+}
+
+canvas {
+    display: block;
+    position: sticky;
+    left: 0;
+    top: 0;
+}
+
+#status {
+    font-variant-numeric: tabular-nums;
+    color: #bfe9ce;
+}
+
+small {
+    color: #aab8cb;
+}
+
+input[type="range"] {
+    padding: 0;
+    accent-color: #38c878;
+}
+
+.wide {
+    flex: 1;
+    min-width: 180px;
+}
+
+.wide input {
+    width: 100%;
+}
+
+#seek {
+    width: 100%;
+}
+
+.note {
+    font-size: 13px;
+    color: #9caec3;
+}
